@@ -10,7 +10,8 @@ sizes are welcome, from a one-line fix to a major feature.
 
 ## Where help is most valuable
 1. **Hardware reports** from other Valeo 11 backs, Macs, macOS versions and FireWire adapters —
-   especially Intel macOS 10.15–14, Apple Silicon macOS 11–15 and Intel macOS 26.
+   especially other Apple Silicon Macs and adapter chains on macOS 26 (with the signed ASFW build),
+   Intel macOS 10.15–14, Apple Silicon macOS 11–15 and Intel macOS 26.
 2. **Calibration research:** a reproducible, owner-run way to derive per-back calibration, and
    comparisons of the dark-frame correction against factory gain/defect correction.
 3. **Robustness testing:** long sessions, disconnect/reset/sleep recovery and repeatable timing

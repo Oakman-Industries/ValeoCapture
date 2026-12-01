@@ -6,6 +6,7 @@
   <a href="LICENSE"><img alt="License: CC BY-NC-SA 4.0" src="https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-6e8f69?style=flat-square"></a>
   <img alt="Platform: macOS" src="https://img.shields.io/badge/platform-macOS-2b3137?style=flat-square&logo=apple&logoColor=white">
   <img alt="Universal: Intel + Apple Silicon" src="https://img.shields.io/badge/universal-Intel%20%2B%20Apple%20Silicon-2b3137?style=flat-square">
+  <a href="#macos-26-asfw"><img alt="macOS 26: works with ASFW" src="https://img.shields.io/badge/macOS%2026-works%20with%20ASFW-6e8f69?style=flat-square&logo=apple&logoColor=white"></a>
   <img alt="Status: in development" src="https://img.shields.io/badge/status-in%20development-b58a3c?style=flat-square">
   <a href="https://ko-fi.com/oakman"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/support-Ko--fi-ff5e5b?style=flat-square&logo=kofi&logoColor=white"></a>
 </p>
@@ -24,13 +25,20 @@
 > [!IMPORTANT]
 > **ValeoCapture is still under active development and is not yet ready for a general public
 > release.** Physical-shutter capture with DNG and 16-bit TIFF export works on the hardware
-> listed below. Per-back calibration setup, a public preset-import workflow, a released
-> macOS 26 FireWire driver with the required fixes, signing/notarization and broader
-> hardware qualification are still blocking a release.
+> listed below. Per-back calibration setup, a public preset-import workflow,
+> signing/notarization and broader hardware qualification are still blocking a release.
 >
 > If this project is useful to you and you'd like to help get it over the line, please consider
 > supporting the work on **[Ko-Fi](https://ko-fi.com/oakman)** — donations go directly toward the
 > hardware, testing, and research below.
+
+> [!TIP]
+> **macOS 26 on Apple Silicon is supported: the FireWire driver now works with the Valeo 11.**
+> Every fix the back needed is merged into [ASFW](https://github.com/mrmidi/ASFireWire), the
+> DriverKit FireWire driver for macOS 26 (10 November 2026,
+> [#254](https://github.com/mrmidi/ASFireWire/pull/254)–[#257](https://github.com/mrmidi/ASFireWire/pull/257)). ValeoCapture captures with the
+> signed ASFW build from [asfw.net](https://www.asfw.net/install/), with System Integrity
+> Protection left enabled. See [macOS 26 (ASFW)](#macos-26-asfw).
 
 > **❤️ Support more digital-back preservation work:** this is part of an ongoing effort to keep
 > the Leaf Valeo 11 digital back usable on current Macs. If it's useful to you, please consider
@@ -82,22 +90,33 @@ orientation and the back's colour presets. There is no catalog or photo editor t
 | Configuration | FireWire route | Evidence |
 | --- | --- | --- |
 | Intel Mac, macOS 15.7.9 | macOS's own FireWire stack (no extra driver) | Physical captures; DNGs edited in Lightroom and Capture One |
-| Apple Silicon (M1 Pro), macOS 26.7.1 | [ASFW / ASFireWire](https://github.com/mrmidi/ASFireWire) DriverKit driver with fixes not yet released | Repeated physical captures, DNG + TIFF export |
+| Apple Silicon (M1 Pro), macOS 26.7.1 | [ASFW / ASFireWire](https://github.com/mrmidi/ASFireWire) DriverKit driver, signed build from asfw.net (SIP enabled) | Physical captures, DNG + TIFF export |
 | Intel macOS 10.15.7–14, Apple Silicon macOS 11–15 | macOS's own FireWire stack | Universal build targets; not yet hardware-tested |
-| Intel Mac, macOS 26 | ASFW | Expected to use the same route as Apple Silicon; untested |
+| Intel Mac, macOS 26 | ASFW | Same route as Apple Silicon; untested (ASFW's signed builds currently target Apple Silicon) |
 
 The app, its capture service and `valeoctl` are universal (Intel + Apple Silicon). The FireWire
 route is chosen by macOS version, not by processor. A successful build for an architecture is not
 proof of hardware support.
 
-**macOS 26 and later** no longer include Apple's FireWire stack. ValeoCapture then uses the SCSI
-device published by ASFW. The Valeo 11 needs ASFW changes that have been submitted to the ASFW
-project and are under review ([#254](https://github.com/mrmidi/ASFireWire/pull/254)–[#257](https://github.com/mrmidi/ASFireWire/pull/257)):
-handling of SCSI commands a device does not implement during attach, bounded short data-in
-transfers, REPORT LUNS, SBP-2 unit-directory keys, login validation and unit identity on the SBP-2
-nub. They are **not in a released ASFW build**. Until they are, macOS 26 use requires a
-development build of ASFW, which in turn requires disabling System Integrity Protection — not
-something to do casually, and not recommended for general users.
+### macOS 26 (ASFW)
+
+macOS 26 and later no longer include Apple's FireWire stack. ValeoCapture then uses the SCSI
+device published by [ASFW](https://github.com/mrmidi/ASFireWire). The Valeo 11 needed ASFW
+changes, and **all of them are merged into ASFW** (10 November 2026,
+[#254](https://github.com/mrmidi/ASFireWire/pull/254)–[#257](https://github.com/mrmidi/ASFireWire/pull/257)): handling of SCSI commands a
+device does not implement during attach, bounded short data-in transfers, REPORT LUNS, SBP-2
+unit-directory keys, login validation and unit identity on the SBP-2 nub.
+
+**Install the current signed ASFW build from [asfw.net](https://www.asfw.net/install/)**, then
+ValeoCapture. System Integrity Protection stays enabled; nothing else needs to change. ValeoCapture
+is hardware-tested with the signed build on an Apple Silicon Mac running macOS 26.
+
+Builds from ASFW's `main` branch contain the fixes too, but local builds use ASFW's development
+signing path, which requires disabling System Integrity Protection — not something to do
+casually, and not needed with the signed build.
+
+If ValeoCapture finds no back on macOS 26 although ASFW shows it connected, update ASFW: builds
+from before these fixes cannot publish the Valeo's SCSI device.
 
 ## Step-by-step
 
@@ -166,7 +185,9 @@ The wire format the back speaks — six-byte vendor CDBs over SBP-2 — is summa
   have not been qualified.
 - Sustained sessions, disconnect/reset/sleep recovery and disk-full handling need broader
   hardware testing.
-- macOS 26 depends on ASFW fixes that are not yet released (see *Requirements*).
+- macOS 26 is hardware-tested on one Apple Silicon Mac (M1 Pro) with the signed ASFW build.
+  Other Macs and FireWire adapter chains, and Intel Macs on macOS 26, are not yet tested (see
+  [macOS 26 (ASFW)](#macos-26-asfw)).
 - The app does not update firmware, write persistent camera calibration, or change security
   settings. There is no software shutter for the tested 501CM setup.
 
